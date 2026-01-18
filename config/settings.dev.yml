@@ -57,10 +57,21 @@ settings:
         maxbackups: 300
         maxsize: 10240
         path: ./logs/ferry.log
+    openauth:
+        clients:
+            ferry:
+                identitykey: 1
+                rolekey: admin
+                secret: test2026
+        nonceexpiretime: 600
+        timeout: 300
     public:
         islocation: 0
     redis:
         url: redis://:123456@192.168.31.94:6379
+        addr: 192.168.31.94:6379
+        db: 0
+        pwd: "123456"
     ssl:
         key: keystring
         pem: temp/pem.pem

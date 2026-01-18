@@ -6,6 +6,7 @@ temp/
 vendor
 tmp/
 config/settings.dev.yml
+config/settings.local.yml
 logs
 mysql/data
 redis/data

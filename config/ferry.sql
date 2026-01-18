@@ -164,6 +164,7 @@ CREATE TABLE `p_work_order_info` (
   `title` varchar(128) DEFAULT NULL,
   `priority` int DEFAULT NULL,
   `process` int DEFAULT NULL,
+  `biz_no` varchar(128) DEFAULT NULL,
   `classify` int DEFAULT NULL,
   `is_end` int DEFAULT '0',
   `is_denied` int DEFAULT '0',

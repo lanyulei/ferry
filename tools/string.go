@@ -1,12 +1,14 @@
 package tools
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/gin-gonic/gin"
 	"io/ioutil"
 	"strconv"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 func StringToInt64(e string) (int64, error) {
@@ -17,7 +19,6 @@ func StringToInt(e string) (int, error) {
 	return strconv.Atoi(e)
 }
 
-
 func GetCurrntTimeStr() string {
 	return time.Now().Format("2006/01/02 15:04:05")
 }
@@ -25,7 +26,6 @@ func GetCurrntTimeStr() string {
 func GetCurrntTime() time.Time {
 	return time.Now()
 }
-
 
 func StructToJsonStr(e interface{}) (string, error) {
 	if b, err := json.Marshal(e); err == nil {
@@ -43,6 +43,18 @@ func GetBodyString(c *gin.Context) (string, error) {
 	} else {
 		return "", err
 	}
+}
+
+func GetBodyString2(c *gin.Context) (string, error) {
+	body, err := ioutil.ReadAll(c.Request.Body)
+	if err != nil {
+		fmt.Printf("read body err, %v\n", err)
+		return "", err
+	}
+	// 重置请求体，以便后续处理程序可以再次读取
+	rc := ioutil.NopCloser(bytes.NewBuffer(body))
+	c.Request.Body = rc
+	return string(body), nil
 }
 
 func JsonStrToMap(e string) (map[string]interface{}, error) {

@@ -12,7 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-//权限检查中间件
+// 权限检查中间件
 func AuthCheckRole() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		data, _ := c.Get("JWT_PAYLOAD")
@@ -21,7 +21,7 @@ func AuthCheckRole() gin.HandlerFunc {
 		tools.HasError(err, "", 500)
 		//检查权限
 		res, err := e.Enforce(v["rolekey"], c.Request.URL.Path, c.Request.Method)
-		logger.Info(v["rolekey"], c.Request.URL.Path, c.Request.Method)
+		logger.Info(v["rolekey"], c.Request.URL.Path, " ", c.Request.Method)
 		tools.HasError(err, "", 500)
 
 		if res {

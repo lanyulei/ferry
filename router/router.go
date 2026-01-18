@@ -4,6 +4,7 @@ import (
 	"ferry/apis/tpl"
 	"ferry/pkg/jwtauth"
 	"ferry/router/dashboard"
+	"ferry/router/open"
 	"ferry/router/process"
 	systemRouter "ferry/router/system"
 
@@ -71,4 +72,8 @@ func sysCheckRoleRouterInit(r *gin.RouterGroup, authMiddleware *jwtauth.GinJWTMi
 	process.RegisterTaskRouter(v1, authMiddleware)
 	process.RegisterTplRouter(v1, authMiddleware)
 	process.RegisterWorkOrderRouter(v1, authMiddleware)
+
+	//开放接口
+	openV1 := r.Group("/api/open")
+	open.RegisterOpenRouter(openV1)
 }

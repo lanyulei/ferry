@@ -9,20 +9,20 @@ package dingtalk
 import (
 	"bytes"
 	"encoding/json"
+	"ferry/pkg/logger"
+	"ferry/pkg/redis"
 	"fmt"
 	"io/ioutil"
 	"net/http"
 	"strings"
 	"time"
-	"ferry/pkg/logger"
 
-	"github.com/go-redis/redis"
 	"github.com/spf13/viper"
 )
 
 // var appKey = viper.GetString("settings.dingtalk.appkey")
-// var appSecret = viper.GetString("settings.dingtalk.appsecret") 
-// var agentId = viper.GetInt64("settings.dingtalk.agentid") 
+// var appSecret = viper.GetString("settings.dingtalk.appsecret")
+// var agentId = viper.GetInt64("settings.dingtalk.agentid")
 
 const (
 	GetAccessTokenUrl      = "https://oapi.dingtalk.com/gettoken"
@@ -140,23 +140,18 @@ func SendFlowMsg(token string, content SendFlowMsgBody) error {
 }
 
 func SendDingMsg(phoneList []string, url string, msgTitle string, msgCreator string, priority string, createdAt string) {
-	appKey    := viper.GetString("settings.dingtalk.appkey")
-	appSecret := viper.GetString("settings.dingtalk.appsecret") 
-	agentId   := viper.GetInt64("settings.dingtalk.agentid")
+	appKey := viper.GetString("settings.dingtalk.appkey")
+	appSecret := viper.GetString("settings.dingtalk.appsecret")
+	agentId := viper.GetInt64("settings.dingtalk.agentid")
 
-	client := redis.NewClient(&redis.Options{
-		Addr:     viper.GetString("settings.redis.host"),
-		Password: viper.GetString("settings.redis.pwd"),
-		DB:       1, // use default DB
-	})
-
+	client := redis.GetClient()
 	var token string
-	tokenByte, err := client.Get("accessTokenDingtalk").Result()
+	tokenByte, err := client.Get("workorder:accessTokenDingtalk").Result()
 
 	if err != nil {
 		logger.Info(err)
 		token = GetAccessToken(appKey, appSecret)
-		err = client.Set("accessTokenDingtalk", token, 120*time.Minute).Err()
+		err = client.Set("workorder:accessTokenDingtalk", token, 120*time.Minute).Err()
 		if err != nil {
 			logger.Info(err)
 		}
