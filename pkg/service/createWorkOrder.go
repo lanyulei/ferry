@@ -7,6 +7,7 @@ import (
 	"ferry/models/process"
 	"ferry/models/system"
 	"ferry/pkg/notify"
+	"ferry/pkg/redis"
 	"ferry/tools"
 	"fmt"
 	"time"
@@ -18,7 +19,7 @@ import (
   @Author : lanyulei
 */
 
-func CreateWorkOrder(c *gin.Context) (err error) {
+func CreateWorkOrder(c *gin.Context) (workOrderInfo process.WorkOrderInfo, err error) {
 	var (
 		taskList       []string
 		stateList      []interface{}
@@ -53,6 +54,35 @@ func CreateWorkOrder(c *gin.Context) (err error) {
 	err = c.ShouldBind(&workOrderValue)
 	if err != nil {
 		return
+	}
+
+	// 幂等检查：如果传入了bizNo，则检查是否已存在该bizNo的工单
+	if workOrderValue.BizNo != "" {
+		// 创建分布式锁，防止同一bizNo重复提交
+		lockKey := fmt.Sprintf("workorder:lock:%d:%s", workOrderValue.Process, workOrderValue.BizNo)
+		lock := redis.NewLock(lockKey, 5*time.Second)
+		// 尝试获取锁
+		err = lock.Lock()
+		if err != nil {
+			err = fmt.Errorf("当前工单申请正在处理中，请稍后重试")
+			return
+		}
+		// 确保锁被释放
+		defer func() {
+			_, _ = lock.Unlock()
+		}()
+
+		var existingWorkOrder process.WorkOrderInfo
+		err = orm.Eloquent.Model(&existingWorkOrder).Where("process = ? AND biz_no = ?", workOrderValue.Process, workOrderValue.BizNo).Find(&existingWorkOrder).Error
+		if err != nil {
+			err = fmt.Errorf("查询工单失败，%v", err.Error())
+			return
+		}
+		// 如果存在该bizNo的工单，则直接返回已有结果
+		if existingWorkOrder.Id != 0 {
+			workOrderInfo = existingWorkOrder
+			return
+		}
 	}
 
 	relatedPerson, err := json.Marshal([]int{tools.GetUserId(c)})
@@ -177,7 +207,7 @@ func CreateWorkOrder(c *gin.Context) (err error) {
 			for _, edge := range sourceEdges {
 				targetStateValue, err := processState.GetNode(edge["target"].(string))
 				if err != nil {
-					return err
+					return workOrderInfo, err
 				}
 				variableValue = append(variableValue, map[string]interface{}{
 					"id":             edge["target"].(string),
@@ -203,12 +233,13 @@ func CreateWorkOrder(c *gin.Context) (err error) {
 		return
 	}
 
-	var workOrderInfo = process.WorkOrderInfo{
+	workOrderInfo = process.WorkOrderInfo{
 		Title:         workOrderValue.Title,
 		Priority:      workOrderValue.Priority,
 		Process:       workOrderValue.Process,
 		Classify:      workOrderValue.Classify,
 		State:         workOrderValue.State,
+		BizNo:         workOrderValue.BizNo,
 		RelatedPerson: relatedPerson,
 		Creator:       tools.GetUserId(c),
 	}

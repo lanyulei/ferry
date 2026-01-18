@@ -10,9 +10,11 @@ import (
 )
 
 var cfgDatabase *viper.Viper
+var cfgRedis *viper.Viper
 var cfgApplication *viper.Viper
 var cfgJwt *viper.Viper
 var cfgSsl *viper.Viper
+var cfgOpenAuth *viper.Viper
 
 // ConfigSetup 载入配置文件
 func ConfigSetup(path string) {
@@ -35,6 +37,13 @@ func ConfigSetup(path string) {
 	}
 	DatabaseConfig = InitDatabase(cfgDatabase)
 
+	// Redis初始化
+	cfgRedis = viper.Sub("settings.redis")
+	if cfgRedis == nil {
+		panic("config not found settings.redis")
+	}
+	RedisConfig = InitRedis(cfgRedis)
+
 	// 启动参数
 	cfgApplication = viper.Sub("settings.application")
 	if cfgApplication == nil {
@@ -55,6 +64,13 @@ func ConfigSetup(path string) {
 		panic("config not found settings.ssl")
 	}
 	SslConfig = InitSsl(cfgSsl)
+
+	// OpenAuth初始化
+	cfgOpenAuth = viper.Sub("settings.openauth")
+	if cfgOpenAuth == nil {
+		panic("config not found settings.openauth")
+	}
+	OpenAuthConfig = InitOpenAuth(cfgOpenAuth)
 
 	// 日志配置
 	logger.Init()

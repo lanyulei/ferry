@@ -17,6 +17,11 @@ settings:
     password: 123456
     port: 3306
     username: root
+  redis:
+    url: redis://ferry_redis:6379
+    addr: ferry_redis:6379
+    db: 0
+    pwd: ""
   dingtalk:
     agentid: 1234567890
     appkey: your dingtalk appkey
@@ -59,8 +64,14 @@ settings:
     path: ./logs/ferry.log
   public:
     islocation: 0
-  redis:
-    url: redis://ferry_redis:6379
   ssl:
     key: keystring
     pem: temp/pem.pem
+  openauth:
+    appkeys:
+      ferry:
+        secret: 123456
+        identityKey: 1
+        roleKey: admin
+    nonceexpiretime: 600
+    timeout: 300

@@ -56,14 +56,16 @@ func ProcessStructure(c *gin.Context) {
 
 // 新建工单
 func CreateWorkOrder(c *gin.Context) {
-
-	err := service.CreateWorkOrder(c)
+	workOrderInfo, err := service.CreateWorkOrder(c)
 	if err != nil {
-		app.Error(c, -1, err, "")
+		app.Error(c, -1, err, "提交工单申请失败")
 		return
 	}
 
-	app.OK(c, "", "成功提交工单申请")
+	app.OK(c, map[string]interface{}{
+		"id":     workOrderInfo.Id,
+		"biz_no": workOrderInfo.BizNo,
+	}, "提交工单申请成功")
 }
 
 // 工单列表
